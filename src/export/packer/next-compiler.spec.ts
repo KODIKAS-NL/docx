@@ -162,6 +162,61 @@ describe("Compiler", () => {
             );
         });
 
+        it("should pack the document's own custom XML parts after the bibliography's, each with its properties and the main part's relationship", () => {
+            const sources = new BuilderElement({ name: "b:Sources" });
+            const xml = '<?xml version="1.0" encoding="UTF-8"?><data xmlns="urn:example"><name>Ann</name></data>';
+            const zipFile = compile(
+                new File({
+                    sections: [],
+                    bibliography: { sources },
+                    customXml: [
+                        { xml, itemId: "{6E3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3A4B}", schemaRefs: ["urn:example"] },
+                        { xml: "<other/>" },
+                    ],
+                }),
+            );
+
+            expect(textOf(zipFile, "customXml/item2.xml")).toBe(xml);
+            expect(textOf(zipFile, "customXml/itemProps2.xml")).toBe(
+                '<?xml version="1.0" encoding="UTF-8" standalone="no"?><ds:datastoreItem ds:itemID="{6E3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3A4B}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="urn:example"/></ds:schemaRefs></ds:datastoreItem>',
+            );
+            expect(textOf(zipFile, "customXml/_rels/item2.xml.rels")).toContain(
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps2.xml"/>',
+            );
+            expect(textOf(zipFile, "customXml/item3.xml")).toBe("<other/>");
+            expect(textOf(zipFile, "customXml/itemProps3.xml")).to.match(
+                /ds:itemID="\{[0-9A-F-]{36}\}"[^>]*><ds:schemaRefs\/><\/ds:datastoreItem>$/,
+            );
+            const relationships = textOf(zipFile, "word/_rels/document.xml.rels");
+            for (const itemNumber of [1, 2, 3]) {
+                expect(relationships).toContain(
+                    `Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item${itemNumber}.xml"`,
+                );
+            }
+            expect(textOf(zipFile, "[Content_Types].xml")).toContain('PartName="/customXml/itemProps3.xml"');
+        });
+
+        it("should let a custom XML part name an image's part, by the key the image was added under", () => {
+            const data = Buffer.from(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "base64",
+            );
+            const image = new ImageRun({ type: "png", data, transformation: { width: 10, height: 10 } });
+            const key = `${convenienceFunctions.hashedId(data)}.png`;
+            const zipFile = compile(
+                new File({
+                    sections: [{ children: [new Paragraph({ children: [image] })] }],
+                    customXml: [
+                        { xml: ({ partOf }) => `<data><picture part="${partOf(key)}"/><none>${String(partOf("x.png"))}</none></data>` },
+                    ],
+                }),
+            );
+
+            expect(textOf(zipFile, "customXml/item1.xml")).toBe(
+                '<data><picture part="word/media/image1.png"/><none>undefined</none></data>',
+            );
+        });
+
         it("should give an image in a comment a relationship from the comments part", () => {
             const image = new ImageRun({ type: "png", data: Buffer.from("", "base64"), transformation: { width: 10, height: 10 } });
             const zipFile = compile(

@@ -12,6 +12,7 @@ import { AppProperties } from "./app-properties/app-properties";
 import { ContentTypes } from "./content-types/content-types";
 import { CoreProperties, type IPropertiesOptions } from "./core-properties";
 import { CustomProperties } from "./custom-properties";
+import { type ICustomXmlPartOptions, createDatastoreItem } from "./custom-xml/custom-xml";
 import { HeaderFooterReferenceType, type ISectionPropertiesOptions } from "./document/body/section-properties";
 import { createSourcesProperties } from "./document-bibliography/document-bibliography";
 import { createMacroEvents } from "./document-macros/document-macros";
@@ -102,6 +103,20 @@ type FileBibliography = {
     /** The properties of their part (customXml/itemProps1.xml) */
     readonly properties: XmlComponent;
     /** Their part's relationships (customXml/_rels/item1.xml.rels), to its properties */
+    readonly relationships: Relationships;
+};
+
+/**
+ * A custom XML part of the document, as the document writes it.
+ */
+type FileCustomXmlPart = {
+    /** Its number: customXml/item<itemNumber>.xml */
+    readonly itemNumber: number;
+    /** Its XML, as given, or made when the document is packed */
+    readonly xml: ICustomXmlPartOptions["xml"];
+    /** The properties of its part (customXml/itemProps<itemNumber>.xml) */
+    readonly properties: XmlComponent;
+    /** Its part's relationships (customXml/_rels/item<itemNumber>.xml.rels), to its properties */
     readonly relationships: Relationships;
 };
 
@@ -213,6 +228,7 @@ export class File {
     private readonly packageParts: PackageParts;
     private readonly macros?: FileMacros;
     private readonly bibliography?: FileBibliography;
+    private readonly customXmlParts: readonly FileCustomXmlPart[];
 
     public constructor(options: IPropertiesOptions) {
         if (options.macros !== undefined) {
@@ -280,6 +296,27 @@ export class File {
                 "/customXml/itemProps1.xml",
             );
         }
+        // after the bibliography's part, which is item1
+        const firstCustomXml = options.bibliography === undefined ? 1 : 2;
+        this.customXmlParts = (options.customXml ?? []).map((part, index) => {
+            const itemNumber = firstCustomXml + index;
+            const relationships = new Relationships();
+            relationships.addRelationship(
+                1,
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps",
+                `itemProps${itemNumber}.xml`,
+            );
+            this.contentTypes.addOverride(
+                "application/vnd.openxmlformats-officedocument.customXmlProperties+xml",
+                `/customXml/itemProps${itemNumber}.xml`,
+            );
+            return {
+                itemNumber,
+                xml: part.xml,
+                properties: createDatastoreItem(part.itemId ?? `{${uniqueUuid().toUpperCase()}}`, part.schemaRefs ?? []),
+                relationships,
+            };
+        });
         this.packageParts = new PackageParts(this.contentTypes);
         this.documentWrapper = new DocumentWrapper({ background: options.background, pageNumbers: options.pageNumbers });
         this.settings = new Settings({
@@ -397,6 +434,14 @@ export class File {
                 this.currentRelationshipId++,
                 "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml",
                 "../customXml/item1.xml",
+            );
+        }
+        for (const part of this.customXmlParts) {
+            this.documentWrapper.Relationships.addRelationship(
+                // eslint-disable-next-line functional/immutable-data
+                this.currentRelationshipId++,
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml",
+                `../customXml/item${part.itemNumber}.xml`,
             );
         }
     }
@@ -683,5 +728,13 @@ export class File {
      */
     public get Bibliography(): FileBibliography | undefined {
         return this.bibliography;
+    }
+
+    /**
+     * The document's own custom XML parts (customXml/itemN.xml, after the bibliography's), with their properties and
+     * relationships.
+     */
+    public get CustomXmlParts(): readonly FileCustomXmlPart[] {
+        return this.customXmlParts;
     }
 }

@@ -98,6 +98,8 @@ type IXmlifyedFileMapping = {
     readonly BibliographySourcesProperties?: IXmlifyedFile;
     /** The relationships of the sources' part (customXml/_rels/item1.xml.rels), to its properties */
     readonly BibliographySourcesRelationships?: IXmlifyedFile;
+    /** The document's own custom XML parts (customXml/itemN.xml), their properties and their relationships */
+    readonly CustomXmlParts: readonly IXmlifyedFile[];
 };
 
 /** The relationships or content types of a part's XML, without those of the parts in word/ given. */
@@ -185,6 +187,11 @@ export class Compiler {
     }
 
     private xmlifyFile(file: File, prettify?: (typeof PrettifyType)[keyof typeof PrettifyType]): IXmlifyedFileMapping {
+        // An image's part by the key it was added under, once the parts that have images are written
+        const mediaPartOf = (key: string): string | undefined => {
+            const found = file.Media.Entries.find(([each]) => each === key);
+            return found === undefined ? undefined : `word/media/${found[1].fileName}`;
+        };
         const documentXmlData = stringifyXmlable(
             this.formatter.format(file.Document.View, {
                 viewWrapper: file.Document,
@@ -895,6 +902,27 @@ export class Compiler {
                 ),
                 path: "word/numbering.xml",
             },
+            // After every part that can have images, so that a part's XML can name an image's part
+            CustomXmlParts: file.CustomXmlParts.flatMap((part) => [
+                {
+                    data: typeof part.xml === "string" ? part.xml : part.xml({ partOf: mediaPartOf }),
+                    path: `customXml/item${part.itemNumber}.xml`,
+                },
+                {
+                    data: stringifyXmlable(this.formatter.format(part.properties, { viewWrapper: file.Document, file, stack: [] }), {
+                        indent: prettify,
+                        declaration: { standalone: "no", encoding: "UTF-8" },
+                    }),
+                    path: `customXml/itemProps${part.itemNumber}.xml`,
+                },
+                {
+                    data: stringifyXmlable(this.formatter.format(part.relationships, { viewWrapper: file.Document, file, stack: [] }), {
+                        indent: prettify,
+                        declaration: { standalone: "yes", encoding: "UTF-8" },
+                    }),
+                    path: `customXml/_rels/item${part.itemNumber}.xml.rels`,
+                },
+            ]),
             // Last, as parts are added to the package, with their content types, while the others are written
             ContentTypes: {
                 data: stringifyXmlable(

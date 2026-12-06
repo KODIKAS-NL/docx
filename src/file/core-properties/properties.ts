@@ -7,6 +7,7 @@
  *
  * @module
  */
+import type { ICustomXmlPartOptions } from "@file/custom-xml/custom-xml";
 import type { IFontDescription } from "@file/fonts/font";
 import type { FontOptions } from "@file/fonts/font-table";
 import type { INoteSeparatorsOptions } from "@file/footnotes/footnotes";
@@ -156,6 +157,11 @@ export type IPropertiesOptions = {
      * APA. `createBibliography` from `docx/bibliography` writes them. Word lists them in its Source Manager
      */
     readonly bibliography?: DocumentBibliography;
+    /**
+     * Custom XML parts of the document's own (customXml/itemN.xml, after the bibliography's): XML that Word keeps with the
+     * document as it is, which other tools read by the part's id
+     */
+    readonly customXml?: readonly ICustomXmlPartOptions[];
 };
 
 /**

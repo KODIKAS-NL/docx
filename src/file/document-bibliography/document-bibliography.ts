@@ -9,7 +9,8 @@
  *
  * @module
  */
-import { BuilderElement, type XmlComponent } from "@file/xml-components";
+import { createDatastoreItem } from "@file/custom-xml/custom-xml";
+import type { XmlComponent } from "@file/xml-components";
 
 /**
  * A document's bibliography, for the document's `bibliography`: the sources its citations and bibliographies refer to.
@@ -42,21 +43,4 @@ export type DocumentBibliography = {
  * @param itemId - The part's id, a GUID in braces, such as "{6E3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3A4B}"
  */
 export const createSourcesProperties = (itemId: string): XmlComponent =>
-    new BuilderElement<{ readonly itemId: string; readonly namespace: string }>({
-        name: "ds:datastoreItem",
-        attributes: {
-            itemId: { key: "ds:itemID", value: itemId },
-            namespace: { key: "xmlns:ds", value: "http://schemas.openxmlformats.org/officeDocument/2006/customXml" },
-        },
-        children: [
-            new BuilderElement({
-                name: "ds:schemaRefs",
-                children: [
-                    new BuilderElement<{ readonly uri: string }>({
-                        name: "ds:schemaRef",
-                        attributes: { uri: { key: "ds:uri", value: "http://schemas.openxmlformats.org/officeDocument/2006/bibliography" } },
-                    }),
-                ],
-            }),
-        ],
-    });
+    createDatastoreItem(itemId, ["http://schemas.openxmlformats.org/officeDocument/2006/bibliography"]);
