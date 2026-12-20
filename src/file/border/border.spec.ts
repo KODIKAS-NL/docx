@@ -50,6 +50,12 @@ describe("BorderElement", () => {
                 },
             });
         });
+        it("should create a border with a shadow, and one whose shadow is off", () => {
+            const tree = (shadow: boolean) =>
+                new Formatter().format(createBorderElement("w:top", { style: BorderStyle.SINGLE, size: 2, shadow }));
+            expect(tree(true)).to.deep.equal({ "w:top": { _attr: { "w:val": "single", "w:sz": 2, "w:shadow": true } } });
+            expect(tree(false)).to.deep.equal({ "w:top": { _attr: { "w:val": "single", "w:sz": 2, "w:shadow": false } } });
+        });
         it("should create a border in a color of the document's theme", () => {
             const border = createBorderElement("w:top", { style: BorderStyle.SINGLE, size: 4, color: { theme: "accent1", lighter: 60 } });
             const tree = new Formatter().format(border);

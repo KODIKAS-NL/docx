@@ -39,6 +39,7 @@ import { eighthPointMeasureValue, pointMeasureValue } from "@util/values";
  * @property color - Border color in hex format (e.g., "FF00AA" for purple), or a color of the document's theme
  * @property size - Border thickness in eighths of a point (1/8 pt)
  * @property space - Spacing offset from the content in points
+ * @property shadow - Whether the border has a shadow
  */
 export type IBorderOptions = {
     readonly style: (typeof BorderStyle)[keyof typeof BorderStyle];
@@ -48,6 +49,8 @@ export type IBorderOptions = {
     readonly size?: number;
     /** Spacing offset. Values are specified in pt */
     readonly space?: number;
+    /** Whether the border has a shadow (`w:shadow`) */
+    readonly shadow?: boolean;
 };
 
 /**
@@ -68,12 +71,13 @@ export type IBorderOptions = {
  * });
  * ```
  */
-export const createBorderElement = (elementName: string, { color, size, space, style }: IBorderOptions): XmlComponent =>
+export const createBorderElement = (elementName: string, { color, size, space, style, shadow }: IBorderOptions): XmlComponent =>
     createColorElement(elementName, [
         { key: "w:val", value: style },
         { keys: COLOR_ATTRIBUTES, color },
         { key: "w:sz", value: size === undefined ? undefined : eighthPointMeasureValue(size) },
         { key: "w:space", value: space === undefined ? undefined : pointMeasureValue(space) },
+        { key: "w:shadow", value: shadow === undefined ? undefined : shadow },
     ]);
 
 /**
