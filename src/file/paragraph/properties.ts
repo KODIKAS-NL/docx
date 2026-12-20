@@ -416,8 +416,11 @@ export class ParagraphProperties extends IgnoreIfEmptyXmlComponent {
             this.push(new OnOffElement("w:keepLines", options.keepLines));
         }
 
-        if (options.pageBreakBefore) {
+        // explicitly off (`w:val="false"`): a paragraph that cancels its style's page break before
+        if (options.pageBreakBefore === true) {
             this.push(new PageBreakBefore());
+        } else if (options.pageBreakBefore === false) {
+            this.push(new OnOffElement("w:pageBreakBefore", false));
         }
 
         if (options.frame) {

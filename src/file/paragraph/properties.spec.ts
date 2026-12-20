@@ -144,6 +144,13 @@ describe("ParagraphProperties", () => {
             });
         });
 
+        it("writes a page break before switched off, which cancels a style's, and nothing without the option", () => {
+            const off = new Formatter().format(new ParagraphProperties({ pageBreakBefore: false }));
+            expect(off).to.deep.equal({ "w:pPr": [{ "w:pageBreakBefore": { _attr: { "w:val": false } } }] });
+            const on = new Formatter().format(new ParagraphProperties({ pageBreakBefore: true }));
+            expect(on).to.deep.equal({ "w:pPr": [{ "w:pageBreakBefore": {} }] });
+        });
+
         it("should create with the bidirectional property", () => {
             const properties = new ParagraphProperties({
                 bidirectional: true,
