@@ -176,6 +176,11 @@ export type IParagraphPropertiesOptionsBase = {
     /** Character scaling percentage (e.g., 200 for 200%) */
     readonly scale?: number;
     /**
+     * Whether the paragraph is left out of automatic hyphenation (`w:suppressAutoHyphens`, Word's "Don't hyphenate").
+     * Reference: ECMA-376 § 17.3.1.34.
+     */
+    readonly suppressAutoHyphens?: boolean;
+    /**
      * Whether the East Asian line breaking rules (kinsoku) apply to the paragraph (`w:kinsoku`).
      * Reference: ECMA-376 § 17.3.1.16.
      */
@@ -485,6 +490,10 @@ export class ParagraphProperties extends IgnoreIfEmptyXmlComponent {
         /**
          *  FIX - END
          */
+
+        if (options.suppressAutoHyphens !== undefined) {
+            this.push(new OnOffElement("w:suppressAutoHyphens", options.suppressAutoHyphens));
+        }
 
         if (options.kinsoku !== undefined) {
             this.push(new OnOffElement("w:kinsoku", options.kinsoku));

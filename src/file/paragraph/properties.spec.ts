@@ -25,6 +25,25 @@ describe("ParagraphProperties East Asian options", () => {
     });
 });
 
+describe("ParagraphProperties suppressAutoHyphens", () => {
+    it("writes w:suppressAutoHyphens on and off", () => {
+        expect(new Formatter().format(new ParagraphProperties({ suppressAutoHyphens: true }))).to.deep.equal({
+            "w:pPr": [{ "w:suppressAutoHyphens": {} }],
+        });
+        expect(new Formatter().format(new ParagraphProperties({ suppressAutoHyphens: false }))).to.deep.equal({
+            "w:pPr": [{ "w:suppressAutoHyphens": { _attr: { "w:val": false } } }],
+        });
+    });
+
+    it("writes it after the tabs and before the East Asian options, in the schema's order", () => {
+        const tree = new Formatter().format(
+            new ParagraphProperties({ kinsoku: false, suppressAutoHyphens: true, tabStops: [{ type: "left", position: 720 }] }),
+        );
+        const names = (tree["w:pPr"] as readonly object[]).map((element) => Object.keys(element)[0]);
+        expect(names).to.deep.equal(["w:tabs", "w:suppressAutoHyphens", "w:kinsoku"]);
+    });
+});
+
 describe("ParagraphProperties order", () => {
     it("writes the East Asian options after the tabs, in the schema's order", () => {
         const tree = new Formatter().format(
