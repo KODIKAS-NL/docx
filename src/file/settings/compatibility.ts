@@ -10,7 +10,7 @@
  */
 import { OnOffElement, XmlComponent } from "@file/xml-components";
 
-import { createCompatibilitySetting } from "./compatibility-setting/compatibility-setting";
+import { createCompatibilitySetting, createNamedCompatibilitySetting } from "./compatibility-setting/compatibility-setting";
 
 // <xsd:complexType name="CT_Compat">
 // <xsd:sequence>
@@ -225,6 +225,10 @@ export type ICompatibilityOptions = {
     readonly useAnsiKerningPairs?: boolean;
     /** Use Cached Paragraph Information for Column Balancing */
     readonly cachedColumnBalance?: boolean;
+    /** Allow a hyphenated word at the bottom of a page or column ([MS-DOCX] 2.3.7 `allowHyphenationAtTrackBottom`) */
+    readonly allowHyphenationAtTrackBottom?: boolean;
+    /** Word 2013's layout of a hyphenated word at the bottom of a page or column ([MS-DOCX] 2.3.8 `useWord2013TrackBottomHyphenation`) */
+    readonly useWord2013TrackBottomHyphenation?: boolean;
 };
 
 /**
@@ -533,6 +537,14 @@ export class Compatibility extends XmlComponent {
         // CT_Compat puts the compatibility settings after every other element
         if (options.version) {
             this.root.push(createCompatibilitySetting(options.version));
+        }
+        if (options.allowHyphenationAtTrackBottom !== undefined) {
+            this.root.push(createNamedCompatibilitySetting("allowHyphenationAtTrackBottom", options.allowHyphenationAtTrackBottom ? 1 : 0));
+        }
+        if (options.useWord2013TrackBottomHyphenation !== undefined) {
+            this.root.push(
+                createNamedCompatibilitySetting("useWord2013TrackBottomHyphenation", options.useWord2013TrackBottomHyphenation ? 1 : 0),
+            );
         }
     }
 }

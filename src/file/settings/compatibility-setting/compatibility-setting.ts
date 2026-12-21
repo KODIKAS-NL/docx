@@ -21,10 +21,29 @@ import { BuilderElement, type XmlComponent } from "@file/xml-components";
 // </xsd:complexType>
 
 type ICompatibilitySettingAttributes = {
-    readonly version: number;
+    readonly version: number | string;
     readonly name: string;
     readonly uri: string;
 };
+
+/**
+ * Creates one of Word's named compatibility settings ([MS-DOCX] 2.3): its name and its value (`1`/`0` for an on/off one).
+ *
+ * @example
+ * ```typescript
+ * // allow a hyphenated word at the bottom of a page or column ([MS-DOCX] 2.3.7)
+ * createNamedCompatibilitySetting("allowHyphenationAtTrackBottom", 1);
+ * ```
+ */
+export const createNamedCompatibilitySetting = (name: string, value: number | string): XmlComponent =>
+    new BuilderElement<ICompatibilitySettingAttributes>({
+        name: "w:compatSetting",
+        attributes: {
+            name: { key: "w:name", value: name },
+            uri: { key: "w:uri", value: "http://schemas.microsoft.com/office/word" },
+            version: { key: "w:val", value },
+        },
+    });
 
 /**
  * Creates a compatibility setting for a WordprocessingML document.

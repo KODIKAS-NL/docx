@@ -62,6 +62,24 @@ describe("Compatibility", () => {
         });
     });
 
+    describe("#hyphenation at the bottom of a page", () => {
+        it("should write Word's named settings after the compatibility mode, on and off", () => {
+            const tree = new Formatter().format(
+                new Compatibility({ version: 15, allowHyphenationAtTrackBottom: true, useWord2013TrackBottomHyphenation: false }),
+            );
+            const setting = (name: string, value: number) => ({
+                "w:compatSetting": { _attr: { "w:name": name, "w:uri": "http://schemas.microsoft.com/office/word", "w:val": value } },
+            });
+            expect(tree).to.deep.equal({
+                "w:compat": [
+                    setting("compatibilityMode", 15),
+                    setting("allowHyphenationAtTrackBottom", 1),
+                    setting("useWord2013TrackBottomHyphenation", 0),
+                ],
+            });
+        });
+    });
+
     describe("#useSingleBorderforContiguousCells", () => {
         it("should create a setting for not justifying lines ending in soft line break", () => {
             const compatibility = new Compatibility({
