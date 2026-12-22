@@ -44,7 +44,7 @@
  * @module
  */
 import { ChangeAttributes, type IChangedAttributesProperties } from "@file/track-revision/track-revision";
-import { BuilderElement, IgnoreIfEmptyXmlComponent, StringValueElement, XmlComponent } from "@file/xml-components";
+import { BuilderElement, IgnoreIfEmptyXmlComponent, NumberValueElement, StringValueElement, XmlComponent } from "@file/xml-components";
 
 import { AlignmentType, createAlignment } from "../../paragraph";
 import { type IShadingAttributesProperties, createShading } from "../../shading";
@@ -77,6 +77,10 @@ export type ITablePropertiesOptionsBase = {
     readonly cellMargin?: ITableCellMarginOptions;
     readonly visuallyRightToLeft?: boolean;
     readonly tableLook?: ITableLookOptions;
+    /** How many rows each band of the table's style has (`w:tblStyleRowBandSize`) */
+    readonly rowBandSize?: number;
+    /** How many columns each band of the table's style has (`w:tblStyleColBandSize`) */
+    readonly columnBandSize?: number;
     readonly cellSpacing?: ITableCellSpacingProperties;
 };
 
@@ -149,6 +153,14 @@ export class TableProperties extends IgnoreIfEmptyXmlComponent {
 
         if (options.visuallyRightToLeft !== undefined) {
             this.root.push(createOnOffOnlyElement("w:bidiVisual", options.visuallyRightToLeft));
+        }
+
+        if (options.rowBandSize !== undefined) {
+            this.root.push(new NumberValueElement("w:tblStyleRowBandSize", options.rowBandSize));
+        }
+
+        if (options.columnBandSize !== undefined) {
+            this.root.push(new NumberValueElement("w:tblStyleColBandSize", options.columnBandSize));
         }
 
         if (options.width) {

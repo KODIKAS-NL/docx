@@ -80,6 +80,21 @@ describe("Compatibility", () => {
         });
     });
 
+    describe("#overrideTableStyleFontSizeAndJustification", () => {
+        it("should write Word's named setting after the compatibility mode", () => {
+            const tree = new Formatter().format(new Compatibility({ version: 15, overrideTableStyleFontSizeAndJustification: true }));
+            expect(tree["w:compat"][1]).to.deep.equal({
+                "w:compatSetting": {
+                    _attr: {
+                        "w:name": "overrideTableStyleFontSizeAndJustification",
+                        "w:uri": "http://schemas.microsoft.com/office/word",
+                        "w:val": 1,
+                    },
+                },
+            });
+        });
+    });
+
     describe("#useSingleBorderforContiguousCells", () => {
         it("should create a setting for not justifying lines ending in soft line break", () => {
             const compatibility = new Compatibility({

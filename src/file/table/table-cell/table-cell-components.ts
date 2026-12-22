@@ -41,6 +41,10 @@ export type ITableCellBorders = {
     readonly diagonalDown?: IBorderOptions;
     /** A line across the cell from its bottom left corner to its top right (`w:tr2bl`), Word's "Diagonal Up Border" */
     readonly diagonalUp?: IBorderOptions;
+    /** The lines between the rows of a part of a table style (`w:insideH`); Word shows none on a cell of its own */
+    readonly insideHorizontal?: IBorderOptions;
+    /** The lines between the columns of a part of a table style (`w:insideV`); Word shows none on a cell of its own */
+    readonly insideVertical?: IBorderOptions;
 };
 
 /**
@@ -99,6 +103,12 @@ export class TableCellBorders extends IgnoreIfEmptyXmlComponent {
         }
         if (options.right) {
             this.root.push(createBorderElement("w:right", options.right));
+        }
+        if (options.insideHorizontal) {
+            this.root.push(createBorderElement("w:insideH", options.insideHorizontal));
+        }
+        if (options.insideVertical) {
+            this.root.push(createBorderElement("w:insideV", options.insideVertical));
         }
         if (options.diagonalDown) {
             this.root.push(createBorderElement("w:tl2br", options.diagonalDown));

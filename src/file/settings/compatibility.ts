@@ -229,6 +229,11 @@ export type ICompatibilityOptions = {
     readonly allowHyphenationAtTrackBottom?: boolean;
     /** Word 2013's layout of a hyphenated word at the bottom of a page or column ([MS-DOCX] 2.3.8 `useWord2013TrackBottomHyphenation`) */
     readonly useWord2013TrackBottomHyphenation?: boolean;
+    /**
+     * The default paragraph style's font size and alignment go over a table style's as any style's do ([MS-DOCX] 2.3.3
+     * `overrideTableStyleFontSizeAndJustification`, which Word writes)
+     */
+    readonly overrideTableStyleFontSizeAndJustification?: boolean;
 };
 
 /**
@@ -537,6 +542,14 @@ export class Compatibility extends XmlComponent {
         // CT_Compat puts the compatibility settings after every other element
         if (options.version) {
             this.root.push(createCompatibilitySetting(options.version));
+        }
+        if (options.overrideTableStyleFontSizeAndJustification !== undefined) {
+            this.root.push(
+                createNamedCompatibilitySetting(
+                    "overrideTableStyleFontSizeAndJustification",
+                    options.overrideTableStyleFontSizeAndJustification ? 1 : 0,
+                ),
+            );
         }
         if (options.allowHyphenationAtTrackBottom !== undefined) {
             this.root.push(createNamedCompatibilitySetting("allowHyphenationAtTrackBottom", options.allowHyphenationAtTrackBottom ? 1 : 0));
